@@ -2,6 +2,7 @@ services:
   - type: web
     name: cinematch-ai
     runtime: python
+    rootDir: movie_recommender
     buildCommand: pip install -r requirements.txt
     startCommand: python3 start.py
     envVars:

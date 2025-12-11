@@ -1504,19 +1504,31 @@ def search_movies():
     return jsonify({"movies": results})
 
 
-if __name__ == "__main__":
+# Auto-load models when imported (for gunicorn)
+try:
     load_models()
+except Exception as e:
+    print(f"Warning: Could not load models on import: {e}")
+    print("Models will be loaded on first request or run demo.py first")
+
+
+if __name__ == "__main__":
+    # Ensure models are loaded for direct execution
+    if hybrid_model is None:
+        load_models()
     
     import socket
     hostname = socket.gethostname()
     local_ip = socket.gethostbyname(hostname)
     
+    port = int(os.environ.get("PORT", 8080))
+    
     print("\n" + "=" * 56)
     print("  🎬 CineMatch AI - Movie Recommendation Server")
     print("=" * 56)
-    print(f"\n  🖥️  Local:   http://localhost:8080")
-    print(f"  📱 Network: http://{local_ip}:8080")
-    print("\n  ✨ Now with real movie posters from TMDB!")
+    print(f"\n  🖥️  Local:   http://localhost:{port}")
+    print(f"  📱 Network: http://{local_ip}:{port}")
+    print("\n  ✨ Now with real movie posters!")
     print("=" * 56 + "\n")
     
-    app.run(host="0.0.0.0", port=8080, debug=False)
+    app.run(host="0.0.0.0", port=port, debug=False)

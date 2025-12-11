@@ -48,9 +48,9 @@ htmlcov/
 logs/*.log
 *.log
 
-# Models (large files - regenerate with training)
-models/*.joblib
-models/*.pkl
+# Models (large files - keep for deployment)
+# models/*.joblib
+# models/*.pkl
 models/evaluation/*.json
 models/evaluation/*.md
 

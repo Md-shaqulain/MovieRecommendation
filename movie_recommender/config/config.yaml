@@ -1,0 +1,88 @@
+# Movie Recommender System Configuration
+
+data:
+  dataset: "ml-100k"  # ml-100k or ml-1m
+  data_dir: "data"
+  min_ratings_per_user: 5
+  min_ratings_per_movie: 5
+  test_size: 0.2
+  val_size: 0.1
+  random_state: 42
+  time_based_split: true
+
+collaborative_filtering:
+  algorithm: "svd"  # svd, svdpp, nmf, als
+  n_factors: 100
+  n_epochs: 20
+  lr_all: 0.005
+  reg_all: 0.02
+  biased: true
+  
+  hyperparameter_tuning:
+    enabled: true
+    n_trials: 50
+    param_ranges:
+      n_factors: [50, 100, 150, 200]
+      n_epochs: [10, 20, 30]
+      lr_all: [0.002, 0.005, 0.01]
+      reg_all: [0.01, 0.02, 0.05, 0.1]
+
+content_based:
+  tfidf:
+    max_features: 5000
+    ngram_range: [1, 2]
+    min_df: 2
+    max_df: 0.95
+  
+  features:
+    - genres
+    - title
+  
+  similarity_metric: "cosine"
+  top_k_similar: 100
+
+hybrid:
+  method: "weighted"  # weighted, meta_learner, switching
+  weights:
+    collaborative: 0.6
+    content: 0.4
+  
+  meta_learner:
+    model: "gradient_boosting"  # gradient_boosting, random_forest, logistic
+    features:
+      - cf_score
+      - content_score
+      - movie_popularity
+      - movie_avg_rating
+      - user_avg_rating
+      - genre_match_score
+
+evaluation:
+  metrics:
+    - rmse
+    - mae
+    - precision_at_k
+    - recall_at_k
+    - map_at_k
+    - ndcg_at_k
+    - coverage
+    - novelty
+    - diversity
+  
+  k_values: [5, 10, 20]
+  relevance_threshold: 3.5
+
+explainability:
+  top_features: 5
+  include_genre_breakdown: true
+  include_similar_users: true
+  include_similar_movies: true
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/recommender.log"
+
+models:
+  save_dir: "models"
+  checkpoint_frequency: 5
